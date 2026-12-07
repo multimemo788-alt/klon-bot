@@ -3,6 +3,7 @@ import json
 import re
 import secrets
 import time
+import os
 from datetime import datetime
 from urllib.parse import urljoin, urlparse
 
@@ -19,16 +20,15 @@ from aiogram.types import (
 from aiohttp import web
 from bs4 import BeautifulSoup
 
-# ===================== DOLDUR =====================
-BOT_TOKEN = "BURAYA_BOT_TOKEN"
-CHAT_ID   = 123456789
-BASE_URL  = "https://linkin.com"   # Render'dan aldigin link
-PORT      = 8080                   # Render icin genelde 10000 olur, kontrol et
-DB_PATH   = "klon.db"
+# ===================== AYARLAR =====================
+BOT_TOKEN = "9254537320:AAF3XZ4ZezZOJsdulMGkyWve7fayLspWQws"
+CHAT_ID = 7449699718
+BASE_URL = "https://klon-bot.onrender.com"
 # ==================================================
 
-ADMIN = int(CHAT_ID)
+ADMIN = CHAT_ID
 SESSION_TTL = 3600  # 1 saat
+DB_PATH = "klon.db"
 
 # ================== DB ==================
 SCHEMA = """
@@ -439,8 +439,12 @@ async def main():
     app = build_app(bot)
     runner = web.AppRunner(app)
     await runner.setup()
-    await web.TCPSite(runner, "0.0.0.0", PORT).start()
-    print(f"[+] {BASE_URL} :{PORT}")
+    
+    # Render'in verdigi portu kullan, yoksa 8080
+    port = int(os.environ.get("PORT", 8080))
+    
+    await web.TCPSite(runner, "0.0.0.0", port).start()
+    print(f"[+] Port {port} dinleniyor")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
